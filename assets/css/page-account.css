@@ -1,0 +1,32 @@
+/* Sign-in: a sheet of paper on the photographed counter */
+.ac{min-height:calc(100svh - 4.5rem);display:grid;align-items:center;padding-block:clamp(2rem,6vw,5rem)}
+.ac .photo{object-position:80% 60%}
+.ac-box{max-width:29rem;padding:clamp(1.5rem,4vw,2.75rem);background:var(--sheet);color:var(--ink)}
+.dark .ac-box a:not(.btn){color:var(--blue)}
+.dark .ac-box .btn{width:100%;background:var(--blue);border-color:var(--blue);color:#fff}
+.dark .ac-box .btn:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.dark .ac-box .ac-google{gap:.75rem;background:#fff;border:1px solid #747775;color:var(--ink)}
+.dark .ac-box .ac-google:hover{background:var(--counter)}
+.dark .ac-box :focus-visible{outline-color:var(--blue)}
+.ac-mail label{font-weight:600}
+.ac-mail input[type=email]{display:block;width:100%;min-height:3.25rem;margin:.4rem 0 1rem;padding:.7rem .85rem;border:1px solid #6E7781;border-radius:2px;background:#FAFAF8}
+.ac-mail [aria-invalid]{border:2px solid var(--error)}
+.ac-note{padding:.9rem 1.1rem;border:2px solid var(--blue)}
+.ac-note.bad{border-color:var(--error);color:var(--error);font-weight:600}
+
+/* Requests */
+.ac-in{min-height:60vh}
+.ac-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1.5rem;margin-top:1.5rem;padding-bottom:1.5rem;border-bottom:2px solid var(--ink)}
+.ac-top p{overflow-wrap:anywhere}
+.ac-list{list-style:none;padding:0}
+.ac-list li{display:grid;gap:1rem 3rem;padding-block:1.75rem;border-bottom:1px solid var(--line)}
+.ac-list dl>div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:1rem;padding-block:.25rem}
+.ac-list dt{color:var(--slate)}
+.ac-list dd,.ac-list h2{overflow-wrap:anywhere}
+.ac-empty{display:grid;gap:2.5rem clamp(2rem,6vw,6rem);align-items:center;padding-top:2.5rem}
+.ac-empty strong{overflow-wrap:anywhere}
+.ac-card{width:min(100%,27rem)}
+.ac-card figcaption{margin-top:1.75rem}
+.ac-card svg{transform:rotate(-4deg);filter:drop-shadow(0 10px 16px rgb(20 23 28/.22))}
+@media(min-width:56rem){.ac-empty{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+@media(min-width:56rem){.ac-list li{grid-template-columns:4fr 8fr}}

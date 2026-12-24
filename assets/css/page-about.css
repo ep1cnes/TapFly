@@ -1,0 +1,62 @@
+.who-in{display:grid;align-items:center;min-height:min(46rem,calc(100svh - 4.5rem));padding-block:var(--s5)}
+.who-text{max-width:36rem}
+.who-text>*+*{margin-top:1.75rem}
+.who .photo{object-position:100% 60%}
+@media(max-width:55.99rem){.who .photo{top:auto;bottom:0;height:23rem;object-position:50% 80%}.who-in{align-items:start;padding-block:2.5rem 25rem}}
+@media(min-width:56rem) and (max-width:75rem){.who-text{max-width:27rem}.who .h1{font-size:4rem}}
+
+.steps{list-style:none;padding:0;margin-top:var(--s4);border-top:2px solid var(--ink)}
+.steps li{display:grid;gap:.5rem 2rem;padding-block:1.5rem;border-bottom:1px solid var(--line)}
+.step-name{font:750 clamp(1.9rem,1.4rem + 2vw,3rem)/1 var(--display);font-stretch:78%;color:var(--blue)}
+@media(min-width:48rem){.steps li{grid-template-columns:5fr 8fr;align-items:baseline}}
+
+/* Setup day: photo across the window, the headline stands on its counter */
+.day-photo{width:100%;height:clamp(20rem,58vw,52rem);object-fit:cover;object-position:50% 30%}
+.day::before{content:"";position:absolute;inset:0 0 auto;height:clamp(20rem,58vw,52rem);background:linear-gradient(transparent 58%,var(--night) 99%)}
+.day-in{position:relative;margin-top:clamp(-8.5rem,-9vw,-3rem);padding-bottom:var(--band)}
+.day .h1{max-width:9em}
+.day ol{list-style:none;padding:0;margin-top:clamp(2rem,4vw,3.5rem);display:grid;gap:0 clamp(2rem,6vw,6rem)}
+.day li{padding-block:1.5rem;border-top:1px solid #56627C}
+.day li p{margin-top:.4rem;color:#DCE1EA}
+@media(min-width:48rem){.day ol{grid-template-columns:1fr 1fr}}
+
+/* What stays on the counter */
+.stays{overflow:clip}
+.stays-in{display:grid;gap:2.5rem clamp(2rem,6vw,6rem)}
+.stays-text{padding-block:var(--band)}
+.stays ul{list-style:none;padding:0;margin-block:2rem 1.5rem;border-top:2px solid var(--ink)}
+.stays li{padding:.95rem 0;border-bottom:1px solid #959DA5;font-size:clamp(1.15rem,1.05rem + .5vw,1.4rem);line-height:1.35}
+.grey .muted{color:#3D454F}
+.stays-art{position:relative;align-self:end;height:clamp(20rem,88vw,32rem)}
+.stays-art .stand{position:absolute;left:0;bottom:-.75rem;width:min(24rem,68%);height:auto}
+.stays-art .paper-card{position:absolute;right:0;bottom:1.25rem;width:min(17rem,46%);transform:rotate(-8deg);filter:drop-shadow(0 8px 12px rgb(20 23 28/.3))}
+@media(min-width:56rem){.stays-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:55.99rem){.stays-text{padding-bottom:0}.stays-art{order:2}}
+
+.sheet{max-width:62rem;margin-inline:auto;background:var(--sheet);color:var(--ink);padding:clamp(1.75rem,6vw,5rem) clamp(1.25rem,6vw,5rem);box-shadow:0 14px 28px rgb(8 16 50/.35)}
+.blue .sheet a{color:var(--blue)}
+.blue .sheet .muted{color:var(--slate)}
+.blue .sheet :focus-visible{outline-color:var(--blue)}
+.sheet .h1{max-width:9em}
+.sheet ul{list-style:none;padding:0;margin-top:clamp(2.5rem,6vw,4.5rem);display:grid;gap:clamp(2rem,3.5vw,2.75rem)}
+.sheet li{display:grid;grid-template-columns:1fr auto;gap:1rem 2rem;align-items:center}
+.sheet h3{font:750 clamp(1.5rem,1.1rem + 1.8vw,2.5rem)/1.06 var(--display);font-stretch:78%;text-wrap:balance}
+.sheet li p{margin-top:.5rem}
+.mark{width:clamp(4.25rem,11vw,7.5rem);color:var(--blue);overflow:visible}
+.mark-place{fill:none;stroke:var(--line);stroke-width:1}
+.sheet li:nth-child(even) .mark{translate:-.75rem .25rem}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,6vw,5rem);margin-block:6.5rem 1.75rem}
+.sign p{border-top:1.5px solid var(--ink);padding-top:.5rem;font-size:.95rem}
+
+.no{margin-top:var(--s4)}
+.no>div+div{margin-top:2rem}
+.no dd{margin-top:.35rem;max-width:34em}
+.unfit{align-self:end;border-left:2px solid var(--ink);padding-left:clamp(1.25rem,3vw,2.25rem)}
+.unfit li+li{margin-top:.6rem}
+.unfit a{display:inline-block;padding-block:.55rem}
+
+.firm{padding-block:var(--s5)}
+.firm-in{display:grid;gap:2rem clamp(2rem,6vw,6rem)}
+.firm dl>div{display:grid;grid-template-columns:minmax(8.5rem,1fr) 2fr;gap:1rem;padding-block:.6rem;border-bottom:1px solid #B4BCC5}
+.firm dd{overflow-wrap:anywhere}
+@media(min-width:56rem){.firm-in{grid-template-columns:5fr 7fr}}

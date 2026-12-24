@@ -1,0 +1,5 @@
+# This folder is the web root: never serve hidden, config or tooling files.
+RedirectMatch 404 "/\.(?!well-known/)"
+RedirectMatch 404 "(?i)/(node_modules|vendor|graphify-out)(/|$)"
+RedirectMatch 404 "(?i)/(neon\.ts|package(-lock)?\.json|skills-lock\.json|[^/]+\.md)$"
+Options -Indexes

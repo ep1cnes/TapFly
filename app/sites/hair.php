@@ -1,0 +1,40 @@
+<?php
+// Hairdressers and barbers.
+$own = [
+    ['hair', t('Frizer', 'Hairdresser'), t('Frizerstvo Vzorec', 'Sample Hair'), t('Ob petem obisku stranka dobi nego las. Kartica vodi tudi do vaše strani za naročanje.', 'The fifth visit earns a hair treatment. The card also links to your booking page.'), t('Nega las', 'Hair treatment'), 5, 3, '<rect x="-19" y="-52" width="38" height="104" rx="19"/>'],
+    ['barber', t('Brivec', 'Barber'), t('Brivnica Vzorec', 'Sample Barbers'), t('Vsako osmo striženje vključuje brezplačno urejanje brade.', 'Every eighth haircut includes a free beard trim.'), t('Urejanje brade', 'Beard trim'), 8, 6, '<rect x="-25" y="-25" width="50" height="50" rx="7"/>'],
+    ['nails', t('Manikura', 'Nails'), t('Manikura Vzorec', 'Sample Nails'), t('Ob vsakem šestem obisku je popravilo nohta brezplačno.', 'Every sixth visit includes a free nail repair.'), t('Popravilo nohta', 'Nail repair'), 6, 4, '<path d="M-23 30V-8a23 27 0 0 1 46 0v38q-23 10-46 0z"/>'],
+    ['beauty', t('Kozmetika', 'Beauty'), t('Kozmetika Vzorec', 'Sample Beauty'), t('Vsaka četrta nega obraza vključuje brezplačno masko.', 'Every fourth facial includes a free mask.'), t('Maska za obraz', 'Face mask'), 4, 1, '<path d="M0-46C16-22 29-7 29 14a29 29 0 0 1-58 0C-29-7-16-22 0-46z"/>'],
+];
+return [
+    'title' => t('Digitalne kartice zvestobe za salone | TapFly', 'Digital loyalty cards for salons | TapFly'),
+    'about' => t('Kartica zvestobe v telefonu stranke, postavljena pri vas na pultu. Postavitev 129 €, nato 35 € na mesec. Odpoved vsak mesec.',
+        'A loyalty card in your client’s phone, set up at your counter in Slovenia. €129 setup, €35 a month, cancel any month.'),
+    'name' => t('Salon Vzorec', 'Sample Salon'),
+    'handle' => 'salonvzorec',
+    'reward' => t('Nega las', 'Hair treatment'),
+    'paper' => t('Osmi obisk: nega las', '8th visit: hair treatment'),
+    'path' => t('Primer izmišljenega salona, kjer osmi obisk prinese nego las.', 'An example from a made-up salon, where the eighth visit earns a hair treatment.'),
+    'example' => t('Izberete jo vi, na primer nego las ob osmem obisku.', 'You choose it, for example a hair treatment on the eighth visit.'),
+    'kinds' => ['salon', 'nails'],
+    'trades_h' => t('Vsak salon ima svojo nagrado', 'Every trade has its own reward'),
+    'trades' => $own,
+    'rules' => [
+        [t('Brivnica', 'Barber'), 8, 4, t('Urejanje brade', 'Beard trim'), t('Ob vsakem osmem striženju je urejanje brade brezplačno.', 'Every eighth haircut includes a free beard trim.'),
+            t('Stranke prihajajo pogosto, zato je kartica lahko daljša. Dodatek opravite kar na istem stolu.', 'Clients come often, so the card can be longer. You do the extra in the same chair.')],
+        $all['rules'][2], $all['rules'][3],
+        [t('Kozmetični salon', 'Beauty salon'), 6, 6, t('Oblikovanje obrvi', 'Brow shaping'), t('Ob vsaki šesti negi obraza je oblikovanje obrvi brezplačno.', 'Every sixth facial includes free brow shaping.'),
+            t('Stranka je že pri vas in spozna storitev, ki je morda še ni poskusila.', 'The client is already with you and gets to know a service they may not have tried.')],
+    ],
+    'easy' => t('Najlažje podelite storitev, ki jo že opravljate.', 'A service you already do is the easiest to give.'),
+    'work_alt' => t('Roki med striženjem dolgih temnih las', 'Two hands cutting long dark hair'),
+    'reward_alt' => t('Roki frizerja vtirata nego v mokre lase', 'A hairdresser’s hands work a treatment into wet hair'),
+    'spot_alt' => t('Prazna plošča v lesenem podstavku na polici pod ogledalom', 'A blank panel in a wooden base on the shelf below a mirror'),
+    'booking' => [t('Stran za naročanje', 'Booking page'), t('Stranka izbere naslednji termin, še preden odide.', 'The client picks the next appointment before leaving.'), t('Naročite se', 'Book your'), t('na naslednji obisk', 'next visit')],
+    'prices' => [t('Cenik', 'Price list'), t('Cene popravite na svoji strani, stojala ni treba tiskati znova.', 'Change prices on your own page. The stand needs no reprint.'), t('Cenik', 'Price list'), t('naših storitev', 'for our services')],
+    'pay' => t('Med plačilom ima stranka telefon pogosto že v roki. Tu ponudite naslednji termin ali kartico zvestobe.', 'Clients often have their phone out while paying. Offer the next appointment or the loyalty card here.'),
+    'items_h' => t('Cenik', 'Prices'),
+    'items' => [t('Striženje', 'Haircut'), t('Barvanje', 'Colour'), t('Nega las', 'Treatment'), t('Brada', 'Beard'), t('Pričeska', 'Styling')],
+    'spot' => [t('Pod ogledalom', 'Below the mirror'), t('Tu stranka sedi najdlje. Pokažite cenik ali svoje delo na Instagramu.', 'This is where clients sit longest. Show your price list or your work on Instagram.')],
+    'wait' => t('V čakalnici', 'In the waiting area'),
+];

@@ -11,7 +11,7 @@
     const p = places[0].cloneNode(true), s = stamps[0].cloneNode(true);
     stamps.at(-1).after(p, s); places.push(p); stamps.push(s);
   }
-  let kind = kinds.salon, n = 5, max = 8;
+  let kind = Object.values(kinds)[0], max = kind.max, n = max - 3;
   const fit = (el, size, room) => {
     el.style.fontSize = '';
     const w = el.getComputedTextLength();

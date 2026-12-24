@@ -46,8 +46,10 @@ function ip_hash(): string {
     if (getenv('RENDER')) {
         $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? trim(explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $ip)[0]);
     }
-    return hash_hmac('sha256', $ip, 'inquiry-rate|' . (getenv('DATABASE_URL') ?: __FILE__));
+    return keyed_hash($ip);
 }
+
+function keyed_hash(string $s): string { return hash_hmac('sha256', $s, 'inquiry-rate|' . (getenv('DATABASE_URL') ?: __FILE__)); }
 
 function db(): PDO {
     static $db = null;

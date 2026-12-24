@@ -2,11 +2,11 @@
 $order = fn(string $item): string => e(url('contact') . '?izdelek=' . $item);
 // key => [name, what opens, first line on the stand, second line on the stand]
 $uses = [
-    'booking' => [t('Stran za naročanje', 'Booking page'), t('Stranka izbere naslednji termin, še preden odide.', 'The client picks the next appointment before leaving.'), t('Naročite se', 'Book your'), t('na naslednji obisk', 'next visit')],
-    'prices' => [t('Cenik', 'Price list'), t('Cene popravite na svoji strani, stojala ni treba tiskati znova.', 'Change prices on your own page. The stand needs no reprint.'), t('Cenik', 'Price list'), t('naših storitev', 'for our services')],
-    'loyalty' => [t('Kartica zvestobe', 'Loyalty card'), t('Stranka kartico shrani v telefon. Za to potrebujete naš paket s kartico zvestobe.', 'The client saves the card in their phone. This needs our loyalty package.'), t('Kartica zvestobe', 'Loyalty card'), t('v vašem telefonu', 'in your phone')],
-    'review' => [t('Stran za Googlove ocene', 'Google review page'), t('Vse stranke vidijo enako povabilo. Google nagrajevanje ocen prepoveduje.', 'Every client sees the same invitation. Google forbids rewards for reviews.'), t('Napišite nam', 'Tell us'), t('svoje mnenje', 'what you think')],
-    'instagram' => [t('Profil na Instagramu', 'Instagram profile'), t('Stranka si ogleda vaše delo in vam lahko začne slediti.', 'The client sees your work and can start following you.'), t('Oglejte si', 'See our work'), t('naše delo', 'on Instagram')],
+    'booking' => s('booking'),
+    'prices' => s('prices'),
+    'loyalty' => [t('Kartica zvestobe', 'Loyalty card'), t('Stranka kartico shrani v telefon. Za to potrebujete naš paket s kartico zvestobe.', 'The customer saves the card in their phone. This needs our loyalty package.'), t('Kartica zvestobe', 'Loyalty card'), t('v vašem telefonu', 'in your phone')],
+    'review' => [t('Stran za Googlove ocene', 'Google review page'), t('Vse stranke vidijo enako povabilo. Google nagrajevanje ocen prepoveduje.', 'Every customer sees the same invitation. Google forbids rewards for reviews.'), t('Napišite nam', 'Tell us'), t('svoje mnenje', 'what you think')],
+    'instagram' => [t('Profil na Instagramu', 'Instagram profile'), t('Stranka si ogleda vaše delo in vam lahko začne slediti.', 'The customer sees your work and can start following you.'), t('Oglejte si', 'See our work'), t('naše delo', 'on Instagram')],
     'wifi' => [t('Podatki za Wi-Fi', 'Wi-Fi details'), t('Odpre se stran z imenom omrežja in geslom za goste.', 'A page opens with the network name and the guest password.'), t('Wi-Fi', 'Wi-Fi'), t('za goste', 'for guests')],
 ];
 $eur = fn(int $n): string => t($n . ' €', '€' . $n);
@@ -18,7 +18,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
   <div class="wrap ch-in">
     <div class="ch-text">
       <h1 class="h1"><?= t('Stojalo za pult, ki ostane vaše.', 'A counter stand that stays yours.') ?></h1>
-      <p class="lede"><?= t('Stranka približa telefon ali skenira kodo in odpre stran, ki ste jo izbrali. Povezava deluje tudi brez naročnine.', 'Clients tap or scan it and the page you chose opens. The link works without a subscription.') ?></p>
+      <p class="lede"><?= t('Stranka približa telefon ali skenira kodo in odpre stran, ki ste jo izbrali. Povezava deluje tudi brez naročnine.', 'Customers tap or scan it and the page you chose opens. The link works without a subscription.') ?></p>
       <div class="actions"><a class="btn" href="<?= $order('stojalo') ?>"><?= t('Naročite stojalo', 'Order a stand') ?></a><a href="#odpre"><?= t('Kaj lahko odpre', 'What it can open') ?></a></div>
     </div>
     <div class="ch-stand"><?= art('stand') ?></div>
@@ -29,7 +29,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
   <div class="wrap pick-in">
     <div class="pick-stand">
       <h2 class="pick-price"><?= $eur(39) ?> <span class="h3"><?= t('enkrat, brez naročnine', 'once, no subscription') ?></span></h2>
-      <p class="lede"><?= t('Za salon, ki želi, da stranke odprejo eno stran: naročanje, cenik ali kartico zvestobe. Ime, barve in besedilo so vaši.', 'For a salon that wants clients to open one page: booking, prices or a loyalty card. The name, colours and text are yours.') ?></p>
+      <p class="lede"><?= t('Za lokal, ki želi, da stranke odprejo eno stran: rezervacije, cenik ali kartico zvestobe. Ime, barve in besedilo so vaši.', 'For a business that wants customers to open one page: booking, prices or a loyalty card. The name, colours and text are yours.') ?></p>
     </div>
   </div>
 </section>
@@ -54,7 +54,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
           <ellipse class="st-shadow" cx="216" cy="492" rx="196" ry="16"/>
           <path class="st-edge" d="M60 12h304a10 10 0 0 1 10 10v428H60z"/>
           <rect class="st-plate" x="46" y="12" width="318" height="438" rx="10"/>
-          <text class="st-name" x="205" y="72" text-anchor="middle"><?= t('Salon Vzorec', 'Sample Salon') ?></text>
+          <text class="st-name" x="205" y="72" text-anchor="middle"<?= fit(s('name'), 46, 15) ?>><?= s('name') ?></text>
           <?php foreach ($uses as $k => $u): ?>
           <g data-use="<?= $k ?>"><text class="us-line" x="205" y="120" text-anchor="middle"><?= $u[2] ?></text><text class="us-line" x="205" y="152" text-anchor="middle"><?= $u[3] ?></text></g>
           <?php endforeach ?>
@@ -76,14 +76,14 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
             <?php endforeach ?>
           </g>
           <g data-use="prices">
-            <text class="us-title" x="28" y="86"><?= t('Cenik', 'Prices') ?></text>
-            <?php foreach ([t('Striženje', 'Haircut'), t('Barvanje', 'Colour'), t('Nega las', 'Treatment'), t('Brada', 'Beard'), t('Pričeska', 'Styling')] as $i => $s): $y = 134 + $i * 52; ?>
+            <text class="us-title" x="28" y="86"><?= s('items_h') ?></text>
+            <?php foreach (s('items') as $i => $s): $y = 134 + $i * 52; ?>
             <text class="us-text" x="28" y="<?= $y ?>"><?= $s ?></text><text class="us-text" x="210" y="<?= $y ?>" text-anchor="end"><?= t('00 €', '€00') ?></text><path class="us-rule" d="M28 <?= $y + 17 ?>h182"/>
             <?php endforeach ?>
           </g>
           <g data-use="loyalty">
             <rect x="21" y="62" width="196" height="350" rx="12" fill="var(--pass)"/>
-            <text class="us-title us-inv" x="38" y="102"><?= t('Salon Vzorec', 'Sample Salon') ?></text>
+            <text class="us-title us-inv" x="38" y="102"<?= fit(s('name'), 29) ?>><?= s('name') ?></text>
             <text class="us-small us-inv" x="38" y="130"><?= t('1 od 8 obiskov', '1 of 8 visits') ?></text>
             <?php for ($i = 0; $i < 8; $i++): ?><circle cx="<?= 54 + ($i % 4) * 43 ?>" cy="<?= 172 + intdiv($i, 4) * 44 ?>" r="16" stroke="#fff" stroke-width="1.5" fill="<?= $i ? 'none' : '#fff' ?>"/><?php endfor ?>
             <rect x="59" y="262" width="120" height="120" rx="5" fill="#fff"/><use href="#qr" x="69" y="272" width="100" height="100" color="#14171C"/>
@@ -95,7 +95,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
             <rect class="us-fill" x="28" y="330" width="182" height="48" rx="3"/><text class="us-text us-inv" x="119" y="361" text-anchor="middle"><?= t('Objavi', 'Post') ?></text>
           </g>
           <g data-use="instagram">
-            <circle cx="52" cy="90" r="24" class="us-tint"/><text class="us-text" x="88" y="97">salonvzorec</text>
+            <circle cx="52" cy="90" r="24" class="us-tint"/><text class="us-text" x="88" y="97"><?= s('handle') ?></text>
             <?php for ($i = 0; $i < 12; $i++): ?><rect class="<?= in_array($i, [1, 5, 6, 11], true) ? 'us-fill' : 'us-tint' ?>" x="<?= 21 + ($i % 3) * 66 ?>" y="<?= 136 + intdiv($i, 3) * 66 ?>" width="64" height="64"/><?php endfor ?>
           </g>
           <g data-use="wifi">
@@ -105,13 +105,13 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
           </g>
         </g>
       </svg>
-      <figcaption class="small muted"><?= t('Vzorec z izmišljenim salonom. Natisnjeno besedilo uskladimo z vami.', 'Sample with a made-up salon. We agree the printed text with you.') ?></figcaption>
+      <figcaption class="small muted"><?= t('Vzorec z izmišljenim lokalom. Natisnjeno besedilo uskladimo z vami.', 'Sample with a made-up business. We agree the printed text with you.') ?></figcaption>
     </figure>
   </div>
 </section>
 
 <section class="ways grey">
-  <div class="wrap"><h2 class="h2"><?= t('Stranka približa telefon ali skenira kodo.', 'Clients hold their phone close or scan the code.') ?></h2></div>
+  <div class="wrap"><h2 class="h2"><?= t('Stranka približa telefon ali skenira kodo.', 'Customers hold their phone close or scan the code.') ?></h2></div>
   <div class="ways-scene" aria-hidden="true">
     <div class="wrap ways-in">
       <div class="way way-tap"><?= art('stand', ['decor' => true]) ?>
@@ -134,21 +134,21 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
     <?= photo('stands-counter') ?>
     <div class="wrap">
       <div class="where-text">
-        <h2 class="h2"><?= t('Postavite ga tja, kjer stranka počaka.', 'Put it where clients pause.') ?></h2>
+        <h2 class="h2"><?= t('Postavite ga tja, kjer stranka počaka.', 'Put it where customers pause.') ?></h2>
         <h3 class="h3"><?= t('Ob blagajni', 'At the till') ?></h3>
-        <p><?= t('Med plačilom ima stranka telefon pogosto že v roki. Tu ponudite naslednji termin ali kartico zvestobe.', 'Clients often have their phone out while paying. Offer the next appointment or the loyalty card here.') ?></p>
+        <p><?= s('pay') ?></p>
       </div>
     </div>
   </div>
   <div class="wrap where-in">
     <figure class="where-mirror">
-      <img src="<?= e(asset('img/foto/stands-mirror.webp')) ?>" width="1000" height="1324" loading="lazy" alt="<?= t('Prazna plošča v lesenem podstavku na polici pod ogledalom', 'A blank panel in a wooden base on the shelf below a mirror') ?>">
-      <figcaption><h3 class="h3"><?= t('Pod ogledalom', 'Below the mirror') ?></h3><p><?= t('Tu stranka sedi najdlje. Pokažite cenik ali svoje delo na Instagramu.', 'This is where clients sit longest. Show your price list or your work on Instagram.') ?></p></figcaption>
+      <img src="<?= e(foto('stands-mirror')) ?>" width="1000" height="1324" loading="lazy" alt="<?= s('spot_alt') ?>">
+      <figcaption><h3 class="h3"><?= s('spot')[0] ?></h3><p><?= s('spot')[1] ?></p></figcaption>
     </figure>
     <figure class="where-wait">
-      <img src="<?= e(asset('img/foto/stands-waiting.webp')) ?>" width="1600" height="888" loading="lazy" alt="<?= t('Prazna plošča v lesenem podstavku na mizici ob naslanjaču', 'A blank panel in a wooden base on a small table beside an armchair') ?>">
-      <figcaption><h3 class="h3"><?= t('V čakalnici', 'In the waiting area') ?></h3><p><?= th('Gesla za <span class="nb">Wi-Fi</span> vam ne bo treba več narekovati.', 'You no longer have to spell out the <span class="nb">Wi-Fi</span> password.') ?></p></figcaption>
-      <p class="small muted where-note"><?= t('Prazne plošče na fotografijah kažejo samo mesto v salonu, ne našega izdelka. Vsako stojalo odpre svojo stran in stane 39 €.', 'The blank panels in the photos only show the spot in the salon, not our product. Each stand opens its own page and costs €39.') ?></p>
+      <img src="<?= e(foto('stands-waiting')) ?>" width="1600" height="888" loading="lazy" alt="<?= t('Prazna plošča v lesenem podstavku na mizici ob naslanjaču', 'A blank panel in a wooden base on a small table beside an armchair') ?>">
+      <figcaption><h3 class="h3"><?= s('wait') ?></h3><p><?= th('Gesla za <span class="nb">Wi-Fi</span> vam ne bo treba več narekovati.', 'You no longer have to spell out the <span class="nb">Wi-Fi</span> password.') ?></p></figcaption>
+      <p class="small muted where-note"><?= t('Prazne plošče na fotografijah kažejo samo mesto, ne našega izdelka. Vsako stojalo odpre svojo stran in stane 39 €.', 'The blank panels in the photos only show the spot, not our product. Each stand opens its own page and costs €39.') ?></p>
     </figure>
   </div>
 </section>
@@ -156,7 +156,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
 <section class="band compare">
   <div class="wrap compare-in">
     <div class="compare-text flow">
-      <h2 class="h2"><?= t('Želite nagraditi stranke, ki se vračajo?', 'Want to reward clients who come back?') ?></h2>
+      <h2 class="h2"><?= t('Želite nagraditi stranke, ki se vračajo?', 'Want to reward customers who come back?') ?></h2>
       <p class="lede"><?= t('Potem naročite kartico zvestobe. Stojalo je že vključeno, zato ga ne kupujte posebej.', 'Then order the loyalty card. It already includes the stand, so do not buy one separately.') ?></p>
     </div>
     <table role="table">
@@ -165,9 +165,9 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
       <tbody role="rowgroup">
       <?php foreach ([
           [t('Cena', 'Price'), t('39 € enkrat', '€39 once'), t('129 € za postavitev, nato 35 € na mesec', '€129 setup, then €35 a month')],
-          [t('Primerno, če', 'Right if you'), t('stranke potrebujejo samo povezavo', 'only need clients to open a link'), t('želite beležiti obiske in nagraditi zvestobo', 'want to record visits and reward loyalty')],
+          [t('Primerno, če', 'Right if you'), t('stranke potrebujejo samo povezavo', 'only need customers to open a link'), t('želite beležiti obiske in nagraditi zvestobo', 'want to record visits and reward loyalty')],
           [t('Stojalo v vaši podobi', 'Stand in your design'), t('Da', 'Yes'), t('Da, vključeno', 'Yes, included')],
-          [t('Beleženje obiskov', 'Recording visits'), t('Ne', 'No'), t('Ekipa skenira kartico stranke', 'Your team scans the client’s card')],
+          [t('Beleženje obiskov', 'Recording visits'), t('Ne', 'No'), t('Ekipa skenira kartico stranke', 'Your team scans the customer’s card')],
           [t('Mesečno poročilo', 'Monthly report'), t('Ne', 'No'), t('Da', 'Yes')],
           [t('Zamenjava strani', 'Changing the page'), t('Enkrat na leto brezplačno', 'Free once a year'), t('Kadar koli med naročnino', 'Any time while subscribed')],
           [t('Ko odpoveste', 'When you cancel'), t('Ni česa odpovedati', 'Nothing to cancel'), t('Stojalo in povezava ostaneta', 'The stand and its link stay')],
@@ -198,7 +198,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
   <div class="wrap rules-in">
     <h2 class="h2"><?= t('Če stojalo vabi k oceni na Googlu', 'If your stand asks for a Google review') ?></h2>
     <ul>
-      <li><?= t('Povabilo je enako za vse stranke, tudi za nezadovoljne.', 'Every client gets the same invitation, unhappy ones included.') ?></li>
+      <li><?= t('Povabilo je enako za vse stranke, tudi za nezadovoljne.', 'Every customer gets the same invitation, unhappy ones included.') ?></li>
       <li><?= th('Za oceno ni žiga, popusta ali darila. <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=sl">Google to prepoveduje</a>.', 'A review earns no stamp, discount or gift. <a href="https://support.google.com/contributionpolicy/answer/7400114?hl=en">Google forbids it</a>.') ?></li>
       <li><?= t('Googlovega logotipa na stojalo ne natisnemo.', 'We do not print Google’s logo on the stand.') ?></li>
     </ul>
@@ -216,11 +216,11 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
       </ol>
       <p class="small order-mat"><?= t('Material in mere stojala še izbiramo, zato na tej strani vidite risbe in ne fotografij izdelka.', 'We are still choosing the material and size of the stand, so this page shows drawings, not product photos.') ?> <?= t('Material:', 'Material:') ?> <mark class="need"><?= t('še ni potrjen', 'not confirmed yet') ?></mark> <?= t('Mere:', 'Size:') ?> <mark class="need"><?= t('še niso potrjene', 'not confirmed yet') ?></mark></p>
     </div>
-    <svg class="proof" viewBox="0 0 460 560" role="img" aria-label="<?= t('Vzorec predloga stojala s podpisom naročnika', 'Sample stand proof signed by the client') ?>">
+    <svg class="proof" viewBox="0 0 460 560" role="img" aria-label="<?= t('Vzorec predloga stojala s podpisom naročnika', 'Sample stand proof signed by the customer') ?>">
       <rect width="460" height="560" fill="#F0EFEB"/>
       <text class="pr-title" x="36" y="62"><?= t('Predlog stojala', 'Stand proof') ?></text>
       <text class="pr-small" x="424" y="62" text-anchor="end"><?= t('Vzorec', 'Sample') ?></text>
-      <g transform="translate(118 96)"><rect class="pr-line" width="224" height="310" rx="6"/><text class="pr-name" x="112" y="48" text-anchor="middle"><?= t('Salon Vzorec', 'Sample Salon') ?></text><text class="pr-text" x="112" y="80" text-anchor="middle"><?= $uses['booking'][2] ?></text><text class="pr-text" x="112" y="102" text-anchor="middle"><?= $uses['booking'][3] ?></text><use href="#qr" x="47" y="126" width="130" height="130" color="#14171C"/></g>
+      <g transform="translate(118 96)"><rect class="pr-line" width="224" height="310" rx="6"/><text class="pr-name" x="112" y="48" text-anchor="middle"<?= fit(s('name'), 33, 13) ?>><?= s('name') ?></text><text class="pr-text" x="112" y="80" text-anchor="middle"><?= $uses['booking'][2] ?></text><text class="pr-text" x="112" y="102" text-anchor="middle"><?= $uses['booking'][3] ?></text><use href="#qr" x="47" y="126" width="130" height="130" color="#14171C"/></g>
       <path class="pr-dim" d="M118 426h224M118 418v16M342 418v16M94 96v310M86 96h16M86 406h16"/>
       <text class="pr-text" x="36" y="518"><?= t('Potrjujem', 'Approved') ?></text><path class="pr-dim" d="M130 520h294"/>
       <path class="pr-sign" d="M160 508c10-32 24-56 32-50 9 7-18 48-13 52 6 4 18-31 26-29 7 2-7 27 1 28 9 1 13-25 22-25 8 0-4 24 4 24 10 0 21-48 33-60 8-8 10 3 2 20-9 20-22 38-15 41 8 3 17-20 27-20 7 0 0 18 8 18 14 0 30-14 76-22"/>
@@ -233,7 +233,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
     <h2 class="h2"><?= t('Pred naročilom', 'Before you order') ?></h2>
     <div class="faq">
       <details><summary><?= t('Kaj, če se moja povezava spremeni?', 'What if my link changes?') ?></summary><p><?= t('Pošljete nam novo in stojalo odpre drugo stran. Koda in stojalo ostaneta ista. Ena sprememba na leto je brezplačna.', 'Send us the new one and the stand opens a different page. The code and the stand stay the same. One change a year is free.') ?></p></details>
-      <details><summary><?= t('Ali lahko stranka obisk zabeleži z dotikom stojala?', 'Can the client tap the stand to collect a visit?') ?></summary><p><?= t('Ne. Stojalo odpre stran. Obiske beleži ekipa s skeniranjem kartice stranke, kar je del paketa Kartica zvestobe.', 'No. The stand opens a page. Your team records visits by scanning the client’s card, which is part of the loyalty package.') ?></p></details>
+      <details><summary><?= t('Ali lahko stranka obisk zabeleži z dotikom stojala?', 'Can the customer tap the stand to collect a visit?') ?></summary><p><?= t('Ne. Stojalo odpre stran. Obiske beleži ekipa s skeniranjem kartice stranke, kar je del paketa Kartica zvestobe.', 'No. The stand opens a page. Your team records visits by scanning the customer’s card, which is part of the loyalty package.') ?></p></details>
       <details><summary><?= t('Ali lahko za Googlovo oceno ponudim popust?', 'Can I offer a discount for a Google review?') ?></summary><p><?= t('Ne. Google nagrajevanje ocen prepoveduje, zato takega besedila na stojalo ne natisnemo.', 'No. Google forbids rewards for reviews, so we do not print that kind of text on a stand.') ?></p></details>
       <details><summary><?= t('Kdaj bo stojalo pri meni?', 'When will I get the stand?') ?></summary><p><?= t('Rok vam povemo, ko ga potrdi dobavitelj. Dokler ga nimamo, ga ne obljubljamo.', 'We tell you the date once our supplier confirms it. Until then we do not promise one.') ?></p></details>
       <details><summary><?= t('Ali je na ceno treba prišteti DDV?', 'Is VAT added to the price?') ?></summary><p><?= t('Ne. Nismo zavezanci za DDV, zato so navedene cene končne.', 'No. We are not registered for VAT, so the prices shown are final.') ?></p></details>
@@ -250,7 +250,7 @@ $plates = [['pl-ink', $uses['prices'][2], $uses['prices'][3]], ['pl-paper', $use
     </div>
     <div class="plates" role="img" aria-label="<?= t('Vzorci treh stojal v različnih barvah in z različnim besedilom', 'Samples of three stands in different colours with different text') ?>">
       <?php foreach ($plates as [$c, $a, $b]): ?>
-      <svg class="<?= $c ?>" viewBox="0 0 320 400" aria-hidden="true"><rect class="pl-bg" width="320" height="420" rx="10"/><text class="pl-name" x="28" y="62"><?= t('Salon Vzorec', 'Sample Salon') ?></text><text class="pl-line" x="28" y="112"><?= $a ?></text><text class="pl-line" x="28" y="146"><?= $b ?></text><rect x="28" y="178" width="194" height="194" rx="4" fill="#fff"/><use href="#qr" x="41" y="191" width="168" height="168" color="#14171C"/></svg>
+      <svg class="<?= $c ?>" viewBox="0 0 320 400" aria-hidden="true"><rect class="pl-bg" width="320" height="420" rx="10"/><text class="pl-name" x="28" y="62"<?= fit(s('name'), 44, 13) ?>><?= s('name') ?></text><text class="pl-line" x="28" y="112"><?= $a ?></text><text class="pl-line" x="28" y="146"><?= $b ?></text><rect x="28" y="178" width="194" height="194" rx="4" fill="#fff"/><use href="#qr" x="41" y="191" width="168" height="168" color="#14171C"/></svg>
       <?php endforeach ?>
     </div>
   </div>

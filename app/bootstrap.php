@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 $config = require __DIR__ . '/config.php';
 $routes = require __DIR__ . '/routes.php';
+require __DIR__ . '/session.php';
+require __DIR__ . '/site.php';
 $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
 $lang = 'en';
 $page = '404';
@@ -10,10 +12,10 @@ $page = '404';
 function e(?string $s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 
 /** Escaped text in the current language. */
-function t(string $sl, string $en): string { global $lang; return e($lang === 'sl' ? $sl : $en); }
+function t(string $sl, string $en): string { global $lang; return e(words($lang === 'sl' ? $sl : $en)); }
 
 /** Same, for trusted copy that contains HTML. Never pass user input. */
-function th(string $sl, string $en): string { global $lang; return $lang === 'sl' ? $sl : $en; }
+function th(string $sl, string $en): string { global $lang; return words($lang === 'sl' ? $sl : $en); }
 
 /** Address of a page, e.g. url('pricing'), url('contact', 'en'), url('contact') . '?izdelek=stojalo'. */
 function url(string $key, ?string $l = null): string {
@@ -50,8 +52,9 @@ function visit_button(string $class = ''): string {
 }
 
 
-/** Background photo of the made-up salon (assets/img/foto). $small is used below 40rem. */
+/** Background photo of the current version (site.php). $small is used below 40rem. */
 function photo(string $name, ?string $small = null, bool $first = false): string {
     $small ??= $name . '-s';
-    return '<picture><source media="(max-width:39.99rem)" srcset="' . e(asset("img/foto/$small.webp")) . '"><img class="photo ph-' . e($name) . '" src="' . e(asset("img/foto/$name.webp")) . '" alt="" ' . ($first ? 'fetchpriority="high"' : 'loading="lazy"') . '></picture>';
+    $folder = foto_folder($name);
+    return '<picture><source media="(max-width:39.99rem)" srcset="' . e(asset("img/foto/$folder$small.webp")) . '"><img class="photo ph-' . e($name) . '" src="' . e(asset("img/foto/$folder$name.webp")) . '" alt="" ' . ($first ? 'fetchpriority="high"' : 'loading="lazy"') . '></picture>';
 }

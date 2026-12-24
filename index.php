@@ -34,6 +34,9 @@ header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 
+// Only somebody who already has our cookie can be an owner looking at a preview
+if ($page === 'admin' || isset($_COOKIE['tapfly'])) { open_session(); }
+
 ob_start();
 require __DIR__ . '/app/pages/' . $page . '.php';
 $content = ob_get_clean();

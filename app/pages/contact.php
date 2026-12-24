@@ -31,19 +31,19 @@ $attrs = static function (string $k) use ($v, $errors): string {
 };
 $error = static fn (string $k): string => isset($errors[$k]) ? '<p class="err" id="e-' . $k . '">' . $errors[$k] . '</p>' : '';
 $heads = [
-    'obisk' => t('Kartica zvestobe za vaš salon', 'Get a loyalty card for your salon'),
+    'obisk' => t('Kartica zvestobe za vaš lokal', 'Get a loyalty card for your business'),
     'stojalo' => t('Stojalo za vaš pult', 'Get a stand for your counter'),
 ];
 $more = $v['time'] || $v['message'] !== '' || isset($errors['message']);
 $steps = [
     [t('Pokličemo vas', 'We call you'), t('Povemo, kako kartica deluje, in odgovorimo na vprašanja. Če ste pustili e-pošto, vam pišemo. Odgovor dobite v roku:', 'We explain how the card works and answer your questions. If you left an email address, we write. Reply time:') . ' ' . $reply . '.'],
-    [t('Izberemo nagrado in barve', 'We agree on the reward and colours'), t('Vi določite, kaj dobi stranka, ki se vrača. Mi pripravimo osnutek kartice in stojala v vaših barvah.', 'You decide what a returning client gets. We prepare a proof of the card and stand in your colours.')],
-    [t('Postavimo jo v vašem salonu', 'We set it up in your salon'), t('Pridemo k vam, stojalo postavimo na pult in z ekipo vadimo skeniranje, dokler ne gre brez pomoči.', 'We come to you, put the stand on the counter and practise scanning with your team until they can do it without help.')],
+    [t('Izberemo nagrado in barve', 'We agree on the reward and colours'), t('Vi določite, kaj dobi stranka, ki se vrača. Mi pripravimo osnutek kartice in stojala v vaših barvah.', 'You decide what a returning customer gets. We prepare a proof of the card and stand in your colours.')],
+    [t('Postavimo jo pri vas', 'We set it up at your counter'), t('Pridemo k vam, stojalo postavimo na pult in z ekipo vadimo skeniranje, dokler ne gre brez pomoči.', 'We come to you, put the stand on the counter and practise scanning with your team until they can do it without help.')],
 ];
 $faq = [
     [t('Ali s tem kaj naročim?', 'Am I ordering anything?'), t('Ne. Naročite šele po pogovoru, ko poznate ceno in pogoje. Lahko se tudi odločite, da kartice ne potrebujete.', 'No. You order only after we have talked and you know the price and terms. You can also decide that you do not need a card.')],
-    [t('Kaj naj pripravim?', 'What should I have ready?'), t('Pomislite, kaj bi radi podarili stranki, ki se vrača. Če imate logotip in povezavo za naročanje, ju imejte pri roki. Kar manjka, uredimo skupaj.', 'Think about what you would like to give a returning client. If you have a logo and a booking link, keep them at hand. We sort out the rest together.')],
-    [t('Ali lahko kartico prej preizkusim?', 'Can I try the card first?'), t('Da. Prinesemo stojalo in kartico, ki ju preizkusite na telefonu. Če za vaš salon nista primerna, vam to povemo.', 'Yes. We bring a stand and a card to try on a phone. If they do not suit your salon, we tell you.')],
+    [t('Kaj naj pripravim?', 'What should I have ready?'), t('Pomislite, kaj bi radi podarili stranki, ki se vrača. Če imate logotip in povezavo za naročanje, ju imejte pri roki. Kar manjka, uredimo skupaj.', 'Think about what you would like to give a returning customer. If you have a logo and a booking link, keep them at hand. We sort out the rest together.')],
+    [t('Ali lahko kartico prej preizkusim?', 'Can I try the card first?'), t('Da. Prinesemo stojalo in kartico, ki ju preizkusite na telefonu. Če za vaš lokal nista primerna, vam to povemo.', 'Yes. We bring a stand and a card to try on a phone. If they do not suit your business, we tell you.')],
     [t('Kaj, če potrebujem samo stojalo?', 'What if I only need a stand?'), th('Stojalo s svojo povezavo stane 39&nbsp;€ in deluje brez naročnine. V obrazcu izberite »Stojalo za pult«.', 'A stand with your own link costs €39 and works without a subscription. Choose “Counter stand” in the form.')],
     [t('V katere kraje pridete?', 'Which towns do you come to?'), need('area', 'kraji, kamor res pridete', 'towns you really visit') . '. ' . t('Če vašega kraja ni na seznamu, ga vseeno vpišite in povemo vam, ali lahko pridemo.', 'If your town is not listed, enter it anyway and we will tell you if we can come.')],
 ];
@@ -60,7 +60,7 @@ $faq = [
     <?php endif ?> <?= t('Odgovor dobite v roku:', 'Reply time:') ?> <?= $reply ?>.</p>
     <?php if (!empty($sent['mailed'])): ?><p><strong><?= t('Preverite e-pošto.', 'Check your email.') ?></strong> <?= t('Poslali smo vam povezavo, s katero potrdite svoj naslov.', 'We sent you a link to confirm your address.') ?></p><?php endif ?>
     <dl class="facts">
-      <div><dt><?= t('Salon ali podjetje', 'Salon or business') ?></dt><dd><?= e($sent['business']) ?></dd></div>
+      <div><dt><?= t('Podjetje', 'Business') ?></dt><dd><?= e($sent['business']) ?></dd></div>
       <div><dt><?= t('Dosegljivi', 'Easiest to reach') ?></dt><dd><?php
         $list = [];
         foreach ($sent['time'] as $slot) { [$d, $p] = explode('-', $slot); $list[] = $days[$d][1] . ' ' . $parts[$p]; }
@@ -95,7 +95,7 @@ $faq = [
       <p class="known"><?= t('Že imate račun?', 'Have an account?') ?> <a href="<?= e(url('account')) ?>?nazaj=<?= e($v['topic']) ?>"><?= t('Prijavite se', 'Sign in') ?></a> <?= t('in obrazec izpolnimo za vas.', 'and we fill in the form for you.') ?></p>
       <?php endif ?>
       <div class="pair">
-        <div class="field"><label for="f-business"><?= t('Ime salona ali podjetja', 'Salon or business name') ?></label><input type="text" autocomplete="organization" <?= $attrs('business') ?>><?= $error('business') ?></div>
+        <div class="field"><label for="f-business"><?= t('Ime podjetja', 'Business name') ?></label><input type="text" autocomplete="organization" <?= $attrs('business') ?>><?= $error('business') ?></div>
         <div class="field"><label for="f-town"><?= t('Kraj', 'Town') ?></label><input type="text" autocomplete="address-level2" <?= $attrs('town') ?>><?= $error('town') ?></div>
       </div>
       <div class="field"><label for="f-contact"><?= t('Telefon ali e-pošta', 'Phone or email') ?></label><input type="text" autocapitalize="none" spellcheck="false" <?= $attrs('contact') ?>><?= $error('contact') ?></div>
@@ -132,7 +132,7 @@ $faq = [
 </section>
 
 <section class="next" aria-labelledby="next">
-  <figure><img src="<?= e(asset('img/foto/contact-colours.webp')) ?>" width="1100" height="910" loading="lazy" alt="<?= t('Roka na pultu izbira med barvnimi vzorci papirja.', 'A hand on the counter choosing between paper colour samples.') ?>"></figure>
+  <figure><img src="<?= e(foto('contact-colours')) ?>" width="1100" height="910" loading="lazy" alt="<?= t('Roka na pultu izbira med barvnimi vzorci papirja.', 'A hand on the counter choosing between paper colour samples.') ?>"></figure>
   <div class="next-text">
     <h2 class="h2" id="next"><?= t('Kaj sledi, ko pošljete', 'What happens after you send it') ?></h2>
     <ol>

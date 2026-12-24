@@ -19,12 +19,16 @@ ALTER TABLE inquiries ADD COLUMN IF NOT EXISTS notified_at DATETIME NULL;       
 
 CREATE TABLE IF NOT EXISTS users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(160) NOT NULL UNIQUE,         -- lower case, always proven
+  email VARCHAR(160) NOT NULL UNIQUE,         -- lower case; proven once verified_at is set
   google_sub VARCHAR(64) NULL UNIQUE,         -- Google's fixed number of the person
   name VARCHAR(120) NOT NULL,
   created_at DATETIME NOT NULL,
   last_login_at DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash VARCHAR(255) NULL; -- empty = signs in with a link or Google
+ALTER TABLE users ADD COLUMN IF NOT EXISTS verified_at DATETIME NULL;           -- address confirmed; until then the account is locked
+UPDATE users SET verified_at = created_at WHERE verified_at IS NULL AND password_hash IS NULL; -- accounts from before passwords
 
 CREATE TABLE IF NOT EXISTS email_links (
   token_hash CHAR(64) NOT NULL PRIMARY KEY,   -- the link itself is never stored
@@ -36,3 +40,18 @@ CREATE TABLE IF NOT EXISTS email_links (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ALTER TABLE email_links ADD COLUMN IF NOT EXISTS inquiry_id INT UNSIGNED NULL; -- the request this link confirms; empty = sign-in link
+
+-- Which version of the website is live: name 'site', value = key from app/site.php
+CREATE TABLE IF NOT EXISTS settings (
+    name VARCHAR(40) NOT NULL PRIMARY KEY,
+    value VARCHAR(200) NOT NULL,
+    updated_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Attempts to sign in with a password, for the limit. Older than a day are deleted.
+CREATE TABLE IF NOT EXISTS login_tries (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    ip_hash CHAR(64) NOT NULL,
+    email_hash CHAR(64) NOT NULL,
+    created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -5,9 +5,10 @@
 @font-face{font-family:Instrument;src:url(../fonts/instrument.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212}
 :root{
   --ink:#14171C;--blue:#1D3A9E;--blue-deep:#152C7A;--night:#101726;--dusk:#1B2747;--sheet:#F0EFEB;--paper:#DCDEDD;--counter:#CDD1D1;--slate:#444C56;--line:#AEB4B8;--marker:#F0C419;--error:#B3261E;--red:#C4261D;--red-deep:#A31C15;
-  --pass:#A8452C;--pass-ink:#fff;           /* sample salon's own colour */
+  --pass:#1F5D4C;--pass-ink:#fff;           /* the made-up business's own colour, per version below */
   --display:Bricolage,"Arial Narrow",Arial,sans-serif;--text:Instrument,"Segoe UI",Arial,sans-serif;
   --s1:.5rem;--s2:1rem;--s3:1.5rem;--s4:2.5rem;--s5:4rem;--band:clamp(4.5rem,9vw,8.5rem);--gut:clamp(1.25rem,4vw,3.5rem);--r:4px}
+body.v-hair{--pass:#A8452C}body.v-nails{--pass:#64305F}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:6rem;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.6 var(--text);font-variant-numeric:tabular-nums}
@@ -159,3 +160,7 @@ html:not(.js) .head-in{flex-wrap:wrap}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{.head,.mobile-bar,.foot{display:none}}
+
+/* Preview strip for the owner */
+.peek{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.5rem;padding:.6rem var(--gut);background:var(--marker);color:var(--ink);font-size:1rem}
+.peek a{color:var(--ink);font-weight:600}

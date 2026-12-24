@@ -48,7 +48,7 @@ function contact_save(array $v, string $type, bool $proven): int {
  */
 function contact_mail(int $id, array $v, string $type, bool $proven): bool {
     $topics = ['obisk' => 'Kartica zvestobe', 'stojalo' => 'Stojalo za pult'];
-    $rows = ['Salon ali podjetje' => $v['business'], 'Kraj' => $v['town'], $type === 'email' ? 'E-pošta' : 'Telefon' => $v['contact'],
+    $rows = ['Podjetje' => $v['business'], 'Kraj' => $v['town'], $type === 'email' ? 'E-pošta' : 'Telefon' => $v['contact'],
         'Zanimanje' => $topics[$v['topic']], 'Ustreza' => $v['time'] ? contact_times($v['time']) : 'kadar koli', 'Sporočilo' => $v['message'] ?: 'brez', 'Želi novosti' => $v['news'] ? 'da' : 'ne'];
     $html = '<table style="border-collapse:collapse;font-size:16px">';
     foreach ($rows as $k => $x) { $html .= '<tr><td style="padding:6px 18px 6px 0;color:#444c56;vertical-align:top">' . e($k) . '</td><td style="padding:6px 0">' . nl2br(e($x)) . '</td></tr>'; }
@@ -80,7 +80,7 @@ function contact_times(array $slots): string {
     return implode(', ', array_map(static function ($s) use ($d) { [$a, $b] = explode('-', $s); return $d[$a] . ($b === 'dop' ? ' dopoldne' : ' popoldne'); }, $slots));
 }
 
-/** What we already know about a signed-in person: their address and the salon from their latest confirmed request. */
+/** What we already know about a signed-in person: their address and the business from their latest confirmed request. */
 function contact_known(array $user): array {
     $q = db()->prepare("SELECT business, town FROM inquiries WHERE contact_type = 'email' AND LOWER(contact) = ? AND contact_verified_at IS NOT NULL ORDER BY id DESC LIMIT 1");
     $q->execute([$user['email']]);
@@ -145,14 +145,14 @@ function contact_post(array &$r): void {
     }
 
     $e = [];
-    if ($v['business'] === '') { $e['business'] = t('Vpišite ime salona ali podjetja.', 'Enter the name of your salon or business.'); }
+    if ($v['business'] === '') { $e['business'] = t('Vpišite ime podjetja.', 'Enter the name of your business.'); }
     if ($v['town'] === '') { $e['town'] = t('Vpišite kraj, kamor naj pridemo.', 'Enter the town we should come to.'); }
     $type = contact_type($v['contact']);
     if ($v['contact'] === '') {
         $e['contact'] = t('Vpišite telefon ali e-pošto, da vas lahko dobimo.', 'Enter a phone number or email so we can reach you.');
     } elseif ($type === null) {
         $e['contact'] = str_contains($v['contact'], '@')
-            ? t('E-poštni naslov ni popoln. Primer: ime@salon.si', 'The email address is not complete. Example: name@salon.si')
+            ? t('E-poštni naslov ni popoln. Primer: ime@podjetje.si', 'The email address is not complete. Example: name@business.si')
             : t('Telefonska številka ni pravilna. Primer: 041 123 456', 'The phone number is not valid. Example: 041 123 456');
     }
     foreach (CONTACT_LIMITS as $k => $max) {

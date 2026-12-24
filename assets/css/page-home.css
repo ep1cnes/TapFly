@@ -63,6 +63,7 @@
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .sample{background:var(--dusk)}
 .sample [hidden]{display:none}
+.sample:has([value=opecna]:checked){--pass:#A8452C}
 .sample:has([value=zelena]:checked){--pass:#1F5D4C}
 .sample:has([value=vijolicna]:checked){--pass:#64305F}
 .sample:has([value=modra]:checked){--pass:#1E5878}
@@ -118,6 +119,7 @@
 .uses-head{display:grid;gap:1rem 3rem;align-items:end;margin-bottom:var(--s4)}
 .trades{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;border:0;min-width:0;background:var(--night)}
 .trade{--c:#1F5D4C;--i:#fff;position:relative;flex:none;min-height:5.5rem;overflow:hidden;isolation:isolate;color:#fff;background:var(--night)}
+.tr-pizza{--c:#1F5D4C}.tr-cafe{--c:#DDD3C4;--i:#14171C}.tr-bakery{--c:#E3C48A;--i:#14171C}.tr-icecream{--c:#E9B9B4;--i:#14171C}
 .tr-hair{--c:#E0C2B4;--i:#14171C}.tr-nails{--c:#64305F}.tr-beauty{--c:#C3CFBF;--i:#14171C}
 .trade>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 .trade::before{content:"";position:absolute;inset:0;z-index:-1;background:rgb(8 12 20/.5);transition:background-color .2s}

@@ -1,6 +1,6 @@
 <?php
 $i = $lang === 'sl' ? 2 : 3;
-$title = $page === '404' ? t('Strani ni | TapFly', 'Page not found | TapFly') : e($routes[$page][$i]);
+$title = $page === '404' ? t('Strani ni | TapFly', 'Page not found | TapFly') : ($page === 'home' ? s('title') : e(words($routes[$page][$i])));
 $proto = ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || !empty($_SERVER['HTTPS']) ? 'https' : 'http';
 $host = preg_replace('/[^a-z0-9.:-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
 $origin = $proto . '://' . $host;
@@ -17,13 +17,13 @@ $tel = $config['phone'] ? 'tel:' . preg_replace('/[^+0-9]/', '', $config['phone'
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $title ?></title>
 <?php if ($page !== '404'): ?>
-<meta name="description" content="<?= e($routes[$page][$i + 2]) ?>">
+<meta name="description" content="<?= $page === 'home' ? s('about') : e(words($routes[$page][$i + 2])) ?>">
 <link rel="canonical" href="<?= e($origin . url($page)) ?>">
 <link rel="alternate" hreflang="sl" href="<?= e($origin . url($page, 'sl')) ?>">
 <link rel="alternate" hreflang="en" href="<?= e($origin . url($page, 'en')) ?>">
 <link rel="alternate" hreflang="x-default" href="<?= e($origin . url($page, 'en')) ?>">
 <?php endif ?>
-<?php if (!$config['published'] || in_array($page, ['404', 'account'], true)): ?><meta name="robots" content="noindex"><?php endif ?>
+<?php if (!$config['published'] || in_array($page, ['404', 'account', 'admin'], true)): ?><meta name="robots" content="noindex"><?php endif ?>
 
 <meta name="theme-color" content="#1D3A9E">
 <link rel="icon" href="<?= e(asset('img/icon.svg')) ?>" type="image/svg+xml">
@@ -35,9 +35,12 @@ $tel = $config['phone'] ? 'tel:' . preg_replace('/[^+0-9]/', '', $config['phone'
 <?php if (is_file(dirname(__DIR__) . '/assets/' . $js)): ?><script src="<?= e(asset($js)) ?>" defer></script><?php endif ?>
 
 </head>
-<body class="p-<?= $page ?>">
+<body class="p-<?= $page ?> v-<?= site_key() ?>">
 <a class="skip" href="#main"><?= t('Na vsebino', 'Skip to content') ?></a>
 <?= art('defs') ?>
+<?php if ($page !== 'admin' && preview_site()): ?>
+<div class="peek"><p><?= t('Predogled samo za vas:', 'Preview, only you see this:') ?> <strong><?= e(sites()[site_key()][$lang === 'sl' ? 0 : 1]) ?></strong></p><a href="<?= e(url('admin')) ?>"><?= t('Nazaj na upravljanje', 'Back to admin') ?></a></div>
+<?php endif ?>
 <header class="head">
   <div class="wrap head-in">
     <a class="logo-link" href="<?= e(url('home')) ?>" aria-label="TapFly, <?= t('začetna stran', 'home page') ?>"><?= $logo ?></a>
@@ -77,10 +80,10 @@ $tel = $config['phone'] ? 'tel:' . preg_replace('/[^+0-9]/', '', $config['phone'
       <?= need('email', 'e-pošta', 'email') ?><br>
       <?= need('phone', 'telefon', 'phone') ?>
     </address>
-    <p class="foot-legal"><?= t('Google Denarnica in Apple Wallet sta znamki svojih lastnikov. TapFly ni povezan z družbama Google in Apple. Fotografije salona so ustvarjene z umetno inteligenco in ne prikazujejo resničnega salona.', 'Google Wallet and Apple Wallet are trademarks of their owners. TapFly is not affiliated with Google or Apple. The salon photos are AI-generated and do not show a real salon.') ?></p>
+    <p class="foot-legal"><?= t('Google Denarnica in Apple Wallet sta znamki svojih lastnikov. TapFly ni povezan z družbama Google in Apple. Fotografije so ustvarjene z umetno inteligenco in ne prikazujejo resničnega lokala.', 'Google Wallet and Apple Wallet are trademarks of their owners. TapFly is not affiliated with Google or Apple. The photos are AI-generated and do not show a real business.') ?></p>
   </div>
 </footer>
-<?php if (!in_array($page, ['contact', 'account'], true)): ?>
+<?php if (!in_array($page, ['contact', 'account', 'admin'], true)): ?>
 <div class="mobile-bar" data-mobile-bar hidden>
   <?php if ($tel): ?><a class="btn btn-line" href="<?= e($tel) ?>"><?= t('Pokličite', 'Call') ?></a><?php endif ?>
   <?= visit_button() ?>

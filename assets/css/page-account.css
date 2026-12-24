@@ -9,10 +9,18 @@
 .dark .ac-box .ac-google:hover{background:var(--counter)}
 .dark .ac-box :focus-visible{outline-color:var(--blue)}
 .ac-mail label{font-weight:600}
-.ac-mail input[type=email]{display:block;width:100%;min-height:3.25rem;margin:.4rem 0 1rem;padding:.7rem .85rem;border:1px solid #6E7781;border-radius:2px;background:#FAFAF8}
+.ac-mail input:not([type=hidden]){display:block;width:100%;min-height:3.25rem;margin:.4rem 0 1rem;padding:.7rem .85rem;border:1px solid #6E7781;border-radius:2px;background:#FAFAF8}
 .ac-mail [aria-invalid]{border:2px solid var(--error)}
 .ac-note{padding:.9rem 1.1rem;border:2px solid var(--blue)}
 .ac-note.bad{border-color:var(--error);color:var(--error);font-weight:600}
+
+.ac-mail .btn+.ac-text{margin-top:.75rem}
+.ac-text{display:block;min-height:2.75rem;padding:0;border:0;background:none;color:var(--blue);font:inherit;text-align:left;text-decoration:underline;cursor:pointer}
+.ac-mail .small+.btn{margin-top:1rem}
+.ac-mail .btn+p{margin-top:.9rem}
+.ac-top h1+p{margin-block:.9rem}
+.ac-pass{max-width:29rem;margin-top:3.5rem}
+.ac-pass h2{margin-bottom:1rem}
 
 /* Requests */
 .ac-in{min-height:60vh}

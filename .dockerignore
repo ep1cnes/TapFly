@@ -1,0 +1,12 @@
+# Hidden files and folders (secrets, Git, tooling), except the web rules
+.*
+!.htaccess
+Dockerfile
+node_modules
+vendor
+graphify-out
+neon.ts
+package.json
+package-lock.json
+skills-lock.json
+*.md

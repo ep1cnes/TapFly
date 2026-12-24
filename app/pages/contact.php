@@ -20,8 +20,8 @@ $problems = [
     'limit' => t('Povpraševanje ni bilo shranjeno. S te povezave jih je v zadnji uri prišlo preveč. Poskusite čez eno uro ali pokličite:', 'Your request was not saved. Too many came from this connection in the last hour. Try again in an hour or call:') . ' ' . $phone,
     'down' => t('Povpraševanje ni bilo shranjeno, ker zbirka podatkov trenutno ne deluje. Vpisani podatki so ostali. Poskusite čez nekaj minut ali pokličite:', 'Your request was not saved because our database is not available right now. What you typed is still here. Try again in a few minutes or call:') . ' ' . $phone,
 ];
-if ($errors || $ask['problem']) { $routes['contact'][$lang === 'sl' ? 2 : 3] = $lang === 'sl' ? 'Povpraševanje ni poslano | TAPFLY' : 'Request not sent | TAPFLY'; }
-if ($sent) { $routes['contact'][$lang === 'sl' ? 2 : 3] = $lang === 'sl' ? 'Povpraševanje je shranjeno | TAPFLY' : 'Request saved | TAPFLY'; }
+if ($errors || $ask['problem']) { $routes['contact'][$lang === 'sl' ? 2 : 3] = $lang === 'sl' ? 'Povpraševanje ni poslano | TapFly' : 'Request not sent | TapFly'; }
+if ($sent) { $routes['contact'][$lang === 'sl' ? 2 : 3] = $lang === 'sl' ? 'Povpraševanje je shranjeno | TapFly' : 'Request saved | TapFly'; }
 
 /** id, limits, saved value and error link of one field. */
 $attrs = static function (string $k) use ($v, $errors): string {
@@ -122,7 +122,7 @@ $faq = [
       </fieldset>
       </details>
 
-      <label class="tick"><input type="checkbox" name="news" value="1"<?= $v['news'] ? ' checked' : '' ?>> <span><?= t('Želim prejemati tudi novosti in ponudbe TAPFLY. To ni pogoj za kartico, privolitev lahko kadar koli prekličem.', 'I would also like to receive TAPFLY news and offers. This is not needed to get a card and I can withdraw my consent at any time.') ?></span></label>
+      <label class="tick"><input type="checkbox" name="news" value="1"<?= $v['news'] ? ' checked' : '' ?>> <span><?= t('Želim prejemati tudi novosti in ponudbe TapFly. To ni pogoj za kartico, privolitev lahko kadar koli prekličem.', 'I would also like to receive TapFly news and offers. This is not needed to get a card and I can withdraw my consent at any time.') ?></span></label>
 
       <button class="btn" type="submit" data-sending="<?= t('Pošiljamo …', 'Sending…') ?>"><?= t('Pošljite povpraševanje', 'Send request') ?></button>
       <p class="small muted"><?= t('Shranimo, kar vpišete, čas oddaje in jezik strani. Zaradi zaščite pred zlorabo začasno shranimo tudi zakrito obliko vašega IP-naslova. Rok hrambe:', 'We store what you enter, the time you sent it and the page language. To prevent abuse we also briefly store a masked form of your IP address. Kept for:') ?> <?= need('inquiry_retention', 'še ni določen', 'not decided yet') ?>. <a href="<?= e(url('privacy')) ?>"><?= t('Več o zasebnosti', 'More about privacy') ?></a></p>

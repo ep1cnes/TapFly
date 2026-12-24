@@ -34,3 +34,5 @@ CREATE TABLE IF NOT EXISTS email_links (
   expires_at TIMESTAMP NOT NULL,
   used_at TIMESTAMP NULL
 );
+
+ALTER TABLE email_links ADD COLUMN IF NOT EXISTS inquiry_id INTEGER NULL; -- the request this link confirms; empty = sign-in link

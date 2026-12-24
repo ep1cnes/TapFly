@@ -34,3 +34,5 @@ CREATE TABLE IF NOT EXISTS email_links (
   expires_at DATETIME NOT NULL,
   used_at DATETIME NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE email_links ADD COLUMN IF NOT EXISTS inquiry_id INT UNSIGNED NULL; -- the request this link confirms; empty = sign-in link

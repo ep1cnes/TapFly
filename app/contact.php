@@ -28,7 +28,7 @@ function contact_type(string $v): ?string {
 }
 
 /** Stores the request and returns its number. 0 when this address has already sent too many in the last hour. */
-function contact_save(array $v, string $type): int {
+function contact_save(array $v, string $type, bool $proven): int {
     global $lang;
     $db = db();
     $hash = ip_hash();
@@ -37,8 +37,8 @@ function contact_save(array $v, string $type): int {
     $q = $db->prepare('SELECT COUNT(*) FROM inquiries WHERE ip_hash = ?');
     $q->execute([$hash]);
     if ((int) $q->fetchColumn() >= CONTACT_PER_HOUR) { return 0; }
-    $db->prepare('INSERT INTO inquiries (created_at, lang, topic, business, town, contact, contact_type, best_time, message, marketing_consent, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        ->execute([utc(), $lang, $v['topic'], $v['business'], $v['town'], $v['contact'], $type, implode(',', $v['time']), $v['message'], $v['news'] ? 1 : 0, $hash]);
+    $db->prepare('INSERT INTO inquiries (created_at, lang, topic, business, town, contact, contact_type, best_time, message, marketing_consent, ip_hash, contact_verified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([utc(), $lang, $v['topic'], $v['business'], $v['town'], $v['contact'], $type, implode(',', $v['time']), $v['message'], $v['news'] ? 1 : 0, $hash, $proven ? utc() : null]);
     return (int) $db->lastInsertId();
 }
 
@@ -46,7 +46,7 @@ function contact_save(array $v, string $type): int {
  * Tells the owner about a saved request and asks the sender to confirm their address.
  * The request is already stored, so a failed email loses nothing. True when the sender was emailed.
  */
-function contact_mail(int $id, array $v, string $type): bool {
+function contact_mail(int $id, array $v, string $type, bool $proven): bool {
     $topics = ['obisk' => 'Kartica zvestobe', 'stojalo' => 'Stojalo za pult'];
     $rows = ['Salon ali podjetje' => $v['business'], 'Kraj' => $v['town'], $type === 'email' ? 'E-pošta' : 'Telefon' => $v['contact'],
         'Zanimanje' => $topics[$v['topic']], 'Ustreza' => $v['time'] ? contact_times($v['time']) : 'kadar koli', 'Sporočilo' => $v['message'] ?: 'brez', 'Želi novosti' => $v['news'] ? 'da' : 'ne'];
@@ -59,7 +59,7 @@ function contact_mail(int $id, array $v, string $type): bool {
     }
     try {
         if ($told) { db()->prepare('UPDATE inquiries SET notified_at = ? WHERE id = ?')->execute([utc(), $id]); }
-        if ($type !== 'email' || !mail_ready()) { return false; }
+        if ($type !== 'email' || $proven || !mail_ready() || !link_allowed($v['contact'], true)) { return false; }
         global $lang;
         $sl = $lang === 'sl';
         // Nothing the sender typed is repeated here, so the form cannot be used to send messages to strangers
@@ -67,7 +67,7 @@ function contact_mail(int $id, array $v, string $type): bool {
             $sl ? 'Vaše povpraševanje je shranjeno' : 'Your request is saved',
             '<p>' . t('Potrdite, da je to vaš naslov. Nato lahko na strani vidite svoja povpraševanja. Povezava velja 7 dni.', 'Confirm that this is your address. You can then see your requests on the site. The link is valid for 7 days.') . '</p><p>'
                 . t('Če nam niste pisali vi, sporočilo prezrite.', 'If you did not write to us, ignore this email.') . '</p>',
-            $sl ? 'Potrdi moj naslov' : 'Confirm my address', make_link($v['contact'], LINK_INQUIRY)), 'confirm/' . $id . '/' . bin2hex(random_bytes(6)));
+            $sl ? 'Potrdi moj naslov' : 'Confirm my address', make_link($v['contact'], LINK_INQUIRY, $id)), 'confirm/' . $id . '/' . bin2hex(random_bytes(6)));
     } catch (PDOException $x) {
         error_log('inquiry email step, database error ' . $x->getCode());
         return false;
@@ -80,9 +80,9 @@ function contact_times(array $slots): string {
     return implode(', ', array_map(static function ($s) use ($d) { [$a, $b] = explode('-', $s); return $d[$a] . ($b === 'dop' ? ' dopoldne' : ' popoldne'); }, $slots));
 }
 
-/** What we already know about a signed-in person: their address and the salon from their latest request. */
+/** What we already know about a signed-in person: their address and the salon from their latest confirmed request. */
 function contact_known(array $user): array {
-    $q = db()->prepare("SELECT business, town FROM inquiries WHERE contact_type = 'email' AND LOWER(contact) = ? ORDER BY id DESC LIMIT 1");
+    $q = db()->prepare("SELECT business, town FROM inquiries WHERE contact_type = 'email' AND LOWER(contact) = ? AND contact_verified_at IS NOT NULL ORDER BY id DESC LIMIT 1");
     $q->execute([$user['email']]);
     return ($q->fetch() ?: []) + ['contact' => $user['email']];
 }
@@ -164,8 +164,9 @@ function contact_post(array &$r): void {
         return;
     }
 
+    $proven = $r['user'] && $type === 'email' && mb_strtolower($v['contact']) === $r['user']['email']; // signed in with this address
     try {
-        $saved = contact_save($v, $type);
+        $saved = contact_save($v, $type, $proven);
     } catch (PDOException $x) {
         error_log('inquiry not saved, database error ' . $x->getCode()); // no message: it could contain personal data
         http_response_code(503);
@@ -177,7 +178,7 @@ function contact_post(array &$r): void {
         $r['problem'] = 'limit';
         return;
     }
-    $mailed = contact_mail($saved, $v, $type);
+    $mailed = contact_mail($saved, $v, $type, $proven);
     unset($_SESSION['opened']);
     $_SESSION['token'] = bin2hex(random_bytes(32));
     $_SESSION = ['sent' => ['business' => $v['business'], 'contact' => $v['contact'], 'type' => $type, 'time' => $v['time'], 'mailed' => $mailed], 'used' => $token] + $_SESSION;

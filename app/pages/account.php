@@ -2,7 +2,7 @@
 require_once dirname(__DIR__) . '/auth.php';
 $a = account_handle();
 $u = $a['user'];
-$error = in_array($a['note'], ['expired', 'email', 'mail-off', 'mail-failed', 'limit', 'down', 'link-used', 'google-off', 'google-expired', 'google-failed'], true);
+$error = in_array($a['note'], ['expired', 'email', 'mail-off', 'mail-failed', 'limit', 'down', 'link-used', 'google-off', 'google-email', 'google-expired', 'google-failed'], true);
 $notes = [
     'in' => t('Naslov je potrjen in prijavljeni ste.', 'Your address is confirmed and you are signed in.'),
     'out' => t('Odjavljeni ste.', 'You are signed out.'),
@@ -15,6 +15,7 @@ $notes = [
     'down' => t('Zbirka podatkov trenutno ne deluje. Poskusite čez nekaj minut.', 'Our database is not available right now. Try again in a few minutes.'),
     'link-used' => t('Povezava je potekla ali je bila že uporabljena. Zahtevajte novo.', 'This link has expired or was already used. Ask for a new one.'),
     'google-off' => t('Prijava z Googlom še ni vklopljena. Uporabite povezavo po e-pošti.', 'Google sign-in is not switched on yet. Use the email link.'),
+    'google-email' => t('Zaradi varnosti se tokrat prijavite s povezavo po e-pošti.', 'To keep your account safe, please sign in with an email link this time.'),
     'google-expired' => t('Prijava je trajala predolgo. Poskusite še enkrat.', 'Signing in took too long. Please try again.'),
     'google-cancelled' => t('Prijava z Googlom je bila preklicana.', 'Google sign-in was cancelled.'),
     'google-failed' => t('Google prijave ni potrdil. Poskusite še enkrat ali uporabite e-pošto.', 'Google did not confirm the sign-in. Try again or use email.'),
@@ -30,6 +31,7 @@ $when = static fn (string $s): string => (new DateTime($s, new DateTimeZone('UTC
 <section class="ac dark"><?= photo('tools', null, true) ?><div class="wrap"><div class="ac-box flow">
   <h1 class="h2"><?= t('Potrdite svoj naslov', 'Confirm your address') ?></h1>
   <p><?= t('S potrditvijo prijavite naslov', 'This signs you in as') ?> <strong><?= e($a['email']) ?></strong>.</p>
+  <?php if ($a['inquiry']): ?><p><?= t('Potrdite tudi, da ste vi poslali povpraševanje za', 'You also confirm that you sent the request for') ?> <strong><?= e($a['inquiry']['business']) ?>, <?= e($a['inquiry']['town']) ?></strong>. <?= t('Če ga niste, zaprite to stran.', 'If you did not, close this page.') ?></p><?php endif ?>
   <form method="post" action="<?= e(url('account')) ?>"><?= $hidden ?><input type="hidden" name="do" value="confirm"><input type="hidden" name="link" value="<?= e($a['link']) ?>">
     <button class="btn" type="submit"><?= t('Potrdi in me prijavi', 'Confirm and sign me in') ?></button></form>
 </div></div></section>

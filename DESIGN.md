@@ -1,4 +1,4 @@
-# TAPFLY design system
+# TapFly design system
 
 Idea: a small salon in the evening. Stamp ink, paper, a warm lamp. Tokens live in `assets/css/site.css`; page styles in `assets/css/page-<key>.css`.
 

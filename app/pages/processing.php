@@ -1,12 +1,12 @@
 <?php
 $law = fn(string $sl, string $en) => '<p><mark class="need">' . t('Za pravnika:', 'For the lawyer:') . ' ' . t($sl, $en) . '</mark></p>';
 $h1 = t('Obdelava podatkov', 'Data processing');
-$intro = t('Kako TAPFLY ravna s podatki strank, ki uporabljajo kartico zvestobe vašega salona.', 'How TAPFLY handles the data of clients who use your salon’s loyalty card.');
+$intro = t('Kako TapFly ravna s podatki strank, ki uporabljajo kartico zvestobe vašega salona.', 'How TapFly handles the data of clients who use your salon’s loyalty card.');
 $row = fn(string $a, string $b) => '<div><dt>' . $a . '</dt><dd>' . $b . '</dd></div>';
 $parts = [
 'vlogi' => [t('Kdo je kdo', 'Who is who'), th(
-    '<p>Salon odloča, zakaj in kako uporablja podatke svojih strank, zato je upravljavec. TAPFLY jih obdeluje v njegovem imenu, zato je obdelovalec.</p><p>To besedilo je osnova za pogodbo o obdelavi podatkov, ki jo skleneta salon in ',
-    '<p>The salon decides why and how its clients’ data is used, so it is the controller. TAPFLY processes that data on its behalf, so it is the processor.</p><p>This text is the basis for a data processing agreement between the salon and ') . need('company', 'naziv podjetja', 'company name') . '.</p>'],
+    '<p>Salon odloča, zakaj in kako uporablja podatke svojih strank, zato je upravljavec. TapFly jih obdeluje v njegovem imenu, zato je obdelovalec.</p><p>To besedilo je osnova za pogodbo o obdelavi podatkov, ki jo skleneta salon in ',
+    '<p>The salon decides why and how its clients’ data is used, so it is the controller. TapFly processes that data on its behalf, so it is the processor.</p><p>This text is the basis for a data processing agreement between the salon and ') . need('company', 'naziv podjetja', 'company name') . '.</p>'],
 'navodila' => [t('Navodila salona', 'The salon’s instructions'), th(
     '<p>Podatke obdelujemo samo po dokumentiranih navodilih salona: za izdajo kartice, beleženje obiskov, prikaz nagrade, pripravo poročila in pomoč.</p><p>Podatkov različnih salonov ne združujemo. Ne prodajamo jih in jih ne uporabljamo za lastno oglaševanje. Če menimo, da navodilo krši predpise, salon na to opozorimo.</p>',
     '<p>We process data only on the salon’s documented instructions: to issue the card, record visits, show the reward, prepare the report and give support.</p><p>We do not combine data from different salons. We do not sell it or use it for our own advertising. If we believe an instruction breaks the law, we tell the salon.</p>')],

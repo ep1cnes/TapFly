@@ -1,12 +1,12 @@
 <?php
 $i = $lang === 'sl' ? 2 : 3;
-$title = $page === '404' ? t('Strani ni | TAPFLY', 'Page not found | TAPFLY') : e($routes[$page][$i]);
+$title = $page === '404' ? t('Strani ni | TapFly', 'Page not found | TapFly') : e($routes[$page][$i]);
 $proto = ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || !empty($_SERVER['HTTPS']) ? 'https' : 'http';
 $host = preg_replace('/[^a-z0-9.:-]/i', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
 $origin = $proto . '://' . $host;
 $css = in_array($page, ['terms', 'privacy', 'processing'], true) ? 'css/legal.css' : 'css/page-' . $page . '.css';
 $js = 'js/page-' . $page . '.js';
-$logo = '<span class="logo" aria-hidden="true">TAP<span>F</span>LY</span>';
+$logo = '<span class="logo" aria-hidden="true">Tap<span>F</span>ly</span>';
 $nav = ['loyalty' => t('Kartica zvestobe', 'Loyalty card'), 'stands' => t('Stojalo za pult', 'Counter stand'), 'pricing' => t('Cenik', 'Pricing'), 'about' => t('O nas', 'About')];
 $tel = $config['phone'] ? 'tel:' . preg_replace('/[^+0-9]/', '', $config['phone']) : null;
 ?>
@@ -40,7 +40,7 @@ $tel = $config['phone'] ? 'tel:' . preg_replace('/[^+0-9]/', '', $config['phone'
 <?= art('defs') ?>
 <header class="head">
   <div class="wrap head-in">
-    <a class="logo-link" href="<?= e(url('home')) ?>" aria-label="TAPFLY, <?= t('začetna stran', 'home page') ?>"><?= $logo ?></a>
+    <a class="logo-link" href="<?= e(url('home')) ?>" aria-label="TapFly, <?= t('začetna stran', 'home page') ?>"><?= $logo ?></a>
     <div class="head-act">
       <a class="head-account" href="<?= e(url('account')) ?>"<?= $page === 'account' ? ' aria-current="page"' : '' ?>><?= t('Račun', 'Account') ?></a>
       <?= visit_button('btn-s') ?>
@@ -77,7 +77,7 @@ $tel = $config['phone'] ? 'tel:' . preg_replace('/[^+0-9]/', '', $config['phone'
       <?= need('email', 'e-pošta', 'email') ?><br>
       <?= need('phone', 'telefon', 'phone') ?>
     </address>
-    <p class="foot-legal"><?= t('Google Denarnica in Apple Wallet sta znamki svojih lastnikov. TAPFLY ni povezan z družbama Google in Apple. Fotografije salona so ustvarjene z umetno inteligenco in ne prikazujejo resničnega salona.', 'Google Wallet and Apple Wallet are trademarks of their owners. TAPFLY is not affiliated with Google or Apple. The salon photos are AI-generated and do not show a real salon.') ?></p>
+    <p class="foot-legal"><?= t('Google Denarnica in Apple Wallet sta znamki svojih lastnikov. TapFly ni povezan z družbama Google in Apple. Fotografije salona so ustvarjene z umetno inteligenco in ne prikazujejo resničnega salona.', 'Google Wallet and Apple Wallet are trademarks of their owners. TapFly is not affiliated with Google or Apple. The salon photos are AI-generated and do not show a real salon.') ?></p>
   </div>
 </footer>
 <?php if (!in_array($page, ['contact', 'account'], true)): ?>

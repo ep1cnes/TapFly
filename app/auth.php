@@ -16,50 +16,70 @@ function admin_emails(): array {
     return array_values(array_filter(array_map(fn ($a) => mb_strtolower(trim($a)), explode(',', env('ADMIN_EMAIL') ?? '')), fn ($a) => filter_var($a, FILTER_VALIDATE_EMAIL)));
 }
 
-/** Creates a one-time link that proves the address. Only its hash is stored. */
-function make_link(string $email, int $seconds): string {
-    global $lang;
+/**
+ * May another email go to this address? Counts sign-in links and confirmations of requests separately,
+ * so nobody can lock a person out of signing in by sending the contact form with their address.
+ */
+function link_allowed(string $email, bool $inquiry): bool {
+    $kind = $inquiry ? 'inquiry_id IS NOT NULL' : 'inquiry_id IS NULL';
+    $q = db()->prepare("SELECT SUM(CASE WHEN ip_hash = ? THEN 1 ELSE 0 END), SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) FROM email_links WHERE created_at > ? AND $kind");
+    $q->execute([ip_hash(), mb_strtolower($email), utc(-3600)]);
+    [$byIp, $byEmail] = $q->fetch(PDO::FETCH_NUM);
+    return $byIp < 8 && $byEmail < ($inquiry ? 2 : 4);
+}
+
+/** Creates a one-time link that proves the address, and the request it was sent for. Only its hash is stored. */
+function make_link(string $email, int $seconds, ?int $inquiry = null): string {
     $token = bin2hex(random_bytes(32));
     db()->prepare('DELETE FROM email_links WHERE expires_at < ?')->execute([utc(-3600)]);
-    db()->prepare('INSERT INTO email_links (token_hash, email, ip_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)')
-        ->execute([hash('sha256', $token), mb_strtolower($email), ip_hash(), utc(), utc($seconds)]);
+    db()->prepare('INSERT INTO email_links (token_hash, email, inquiry_id, ip_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
+        ->execute([hash('sha256', $token), mb_strtolower($email), $inquiry, ip_hash(), utc(), utc($seconds)]);
     return full_url('account') . '?link=' . $token;
 }
 
-/** Address of a valid unused link, or null. */
-function link_email(string $token): ?string {
-    $q = db()->prepare('SELECT email FROM email_links WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?');
+/** A valid unused link: email, inquiry_id and, when it confirms a request, its business and town. Null when not valid. */
+function link_find(string $token): ?array {
+    $q = db()->prepare('SELECT l.email, l.inquiry_id, i.business, i.town FROM email_links l LEFT JOIN inquiries i ON i.id = l.inquiry_id WHERE l.token_hash = ? AND l.used_at IS NULL AND l.expires_at > ?');
     $q->execute([hash('sha256', $token), utc()]);
-    return $q->fetchColumn() ?: null;
+    return $q->fetch() ?: null;
 }
 
-/** Signs in the owner of a proven address and confirms the requests sent from it. */
+function find_user(string $by, string $value): ?array {
+    $q = db()->prepare($by === 'google_sub' ? 'SELECT id, email, google_sub FROM users WHERE google_sub = ?' : 'SELECT id, email, google_sub FROM users WHERE email = ?');
+    $q->execute([$value]);
+    return $q->fetch() ?: null;
+}
+
+/**
+ * Is Google's word enough for this address? Only when Google runs the mailbox (gmail.com or a Workspace domain)
+ * and nothing contradicts what we already know. Otherwise the person proves the address with an emailed link.
+ */
+function google_trusted(array $claims): bool {
+    $email = mb_strtolower($claims['email']);
+    $domain = substr(strrchr($email, '@'), 1);
+    $known = find_user('google_sub', $claims['sub']);
+    if ($known) { return $known['email'] === $email; }
+    $same = find_user('email', $email);
+    if ($same && $same['google_sub'] !== null) { return false; } // the address already belongs to another Google account
+    return $domain === 'gmail.com' || is_string($claims['hd'] ?? null) && mb_strtolower($claims['hd']) === $domain;
+}
+
+/** Signs in the owner of a proven address. $sub links their Google account to it. */
 function sign_in(string $email, ?string $sub = null, string $name = ''): void {
     $email = mb_strtolower($email);
     $name = mb_substr($name, 0, 120);
     $db = db();
-    $find = static function () use ($db, $email, $sub): ?array {
-        if ($sub !== null) {
-            $q = $db->prepare('SELECT id, email, google_sub FROM users WHERE google_sub = ?');
-            $q->execute([$sub]);
-            if ($row = $q->fetch()) { return $row; }
-        }
-        $q = $db->prepare('SELECT id, email, google_sub FROM users WHERE email = ?');
-        $q->execute([$email]);
-        return $q->fetch() ?: null;
-    };
-    $user = $find();
+    $user = find_user('email', $email);
     if (!$user) {
         try {
             $db->prepare('INSERT INTO users (email, google_sub, name, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)')->execute([$email, $sub, $name, utc(), utc()]);
         } catch (PDOException $x) {
             if (!str_starts_with((string) $x->getCode(), '23')) { throw $x; } // two sign-ins at once: the other one created it
         }
-        $user = $find();
+        $user = find_user('email', $email);
     } else {
-        $db->prepare("UPDATE users SET last_login_at = ?, google_sub = COALESCE(google_sub, ?), name = CASE WHEN name = '' THEN ? ELSE name END WHERE id = ?")->execute([utc(), $sub, $name, $user['id']]);
+        $db->prepare("UPDATE users SET last_login_at = ?, google_sub = COALESCE(?, google_sub), name = CASE WHEN name = '' THEN ? ELSE name END WHERE id = ?")->execute([utc(), $sub, $name, $user['id']]);
     }
-    $db->prepare("UPDATE inquiries SET contact_verified_at = ? WHERE contact_type = 'email' AND LOWER(contact) = ? AND contact_verified_at IS NULL")->execute([utc(), $user['email']]);
     session_regenerate_id(true);
     $_SESSION['user'] = (int) $user['id'];
     $_SESSION['token'] = bin2hex(random_bytes(32));
@@ -116,7 +136,13 @@ function google_flow(): never {
     $claims = google_claims($_GET['code'], $g);
     if (!$claims) { to_account('google-failed'); }
     try {
-        sign_in($claims['email'], $claims['sub'], is_string($claims['name'] ?? null) ? $claims['name'] : '');
+        $name = is_string($claims['name'] ?? null) ? $claims['name'] : '';
+        if (!google_trusted($claims)) {
+            // Linked once the same browser confirms the address with an emailed link
+            $_SESSION['link_google'] = ['email' => mb_strtolower($claims['email']), 'sub' => $claims['sub'], 'name' => $name, 'at' => time()];
+            to_account('google-email');
+        }
+        sign_in($claims['email'], $claims['sub'], $name);
     } catch (PDOException $x) {
         error_log('sign-in not saved, database error ' . $x->getCode());
         to_account('down');
@@ -151,11 +177,11 @@ function google_check(string $jwt, string $nonce, string $client): ?array {
     return $ok ? $p : null;
 }
 
-/** Runs the account page. Returns user, list, note, link (token to confirm), email, token. */
+/** Runs the account page. Returns user, list, note, link (token to confirm), email, inquiry (the request it confirms), token. */
 function account_handle(): array {
     open_session();
     header('Cache-Control: no-store');
-    $r = ['user' => null, 'list' => [], 'note' => $_SESSION['note'] ?? null, 'link' => null, 'email' => ''];
+    $r = ['user' => null, 'list' => [], 'note' => $_SESSION['note'] ?? null, 'link' => null, 'email' => '', 'inquiry' => null];
     unset($_SESSION['note']);
     $back = $_GET['nazaj'] ?? null; // came from the contact form, with this topic chosen
     if (is_string($back) && preg_match('/^[a-z]{1,20}$/', $back)) { $_SESSION['back'] = ['topic' => $back, 'at' => time()]; }
@@ -163,8 +189,8 @@ function account_handle(): array {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') { account_post($r); }
         $link = $_GET['link'] ?? null;
         if (is_string($link) && $r['note'] === null) {
-            $email = link_email($link);
-            if ($email) { $r['link'] = $link; $r['email'] = $email; } else { $r['note'] = 'link-used'; }
+            $found = link_find($link);
+            if ($found) { $r['link'] = $link; $r['email'] = $found['email']; $r['inquiry'] = $found['inquiry_id'] ? $found : null; } else { $r['note'] = 'link-used'; }
         }
         $r['user'] = current_user();
         if ($r['user'] && !$r['link']) {
@@ -199,11 +225,17 @@ function account_post(array &$r): void {
         to_account('out');
     }
     if ($post('do') === 'confirm') {
-        $email = link_email($post('link'));
+        $found = link_find($post('link'));
         $q = db()->prepare('UPDATE email_links SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?');
         $q->execute([utc(), hash('sha256', $post('link')), utc()]);
-        if (!$email || $q->rowCount() !== 1) { to_account('link-used'); }
-        sign_in($email);
+        if (!$found || $q->rowCount() !== 1) { to_account('link-used'); }
+        if ($found['inquiry_id']) {
+            db()->prepare('UPDATE inquiries SET contact_verified_at = ? WHERE id = ? AND contact_verified_at IS NULL')->execute([utc(), $found['inquiry_id']]);
+        }
+        $g = $_SESSION['link_google'] ?? null;
+        unset($_SESSION['link_google']);
+        $link = $g && $g['email'] === $found['email'] && time() - $g['at'] < 1800 && !find_user('google_sub', $g['sub']);
+        sign_in($found['email'], $link ? $g['sub'] : null, $link ? $g['name'] : '');
         after_sign_in('in');
     }
     $r['email'] = mb_substr($post('email'), 0, 160);
@@ -217,17 +249,14 @@ function account_post(array &$r): void {
         $r['note'] = 'mail-off';
         return;
     }
-    $q = db()->prepare('SELECT SUM(CASE WHEN ip_hash = ? THEN 1 ELSE 0 END), SUM(CASE WHEN email = ? THEN 1 ELSE 0 END) FROM email_links WHERE created_at > ?');
-    $q->execute([ip_hash(), mb_strtolower($r['email']), utc(-3600)]);
-    [$byIp, $byEmail] = $q->fetch(PDO::FETCH_NUM);
-    if ($byIp >= 8 || $byEmail >= 4) {
+    if (!link_allowed($r['email'], false)) {
         http_response_code(429);
         $r['note'] = 'limit';
         return;
     }
     $link = make_link($r['email'], LINK_LOGIN);
-    $sent = send_mail($r['email'], $GLOBALS['lang'] === 'sl' ? 'Prijava v TAPFLY' : 'Sign in to TAPFLY', mail_body(
-        $GLOBALS['lang'] === 'sl' ? 'Prijava v TAPFLY' : 'Sign in to TAPFLY',
+    $sent = send_mail($r['email'], $GLOBALS['lang'] === 'sl' ? 'Prijava v TapFly' : 'Sign in to TapFly', mail_body(
+        $GLOBALS['lang'] === 'sl' ? 'Prijava v TapFly' : 'Sign in to TapFly',
         '<p>' . t('Povezava velja 30 minut in deluje enkrat. Če prijave niste zahtevali, to sporočilo prezrite.', 'The link is valid for 30 minutes and works once. If you did not ask to sign in, ignore this email.') . '</p>',
         $GLOBALS['lang'] === 'sl' ? 'Potrdi e-pošto in me prijavi' : 'Confirm my email and sign me in', $link), 'login/' . substr(hash('sha256', $link), 0, 40));
     if (!$sent) {

@@ -32,7 +32,7 @@ $no = [
   <div class="wrap who-in">
     <div class="who-text">
       <h1 class="h1"><?= t('Pokličete človeka, ki je kartico postavil.', 'You call the person who set it up.') ?></h1>
-      <p class="lede"><?= t('TAPFLY vodi ena oseba:', 'TAPFLY is run by one person:') ?> <?= need('founder', 'ime in priimek', 'full name') ?>, <?= need('founder_town', 'kraj', 'town') ?>. <?= need('founder_note', 'en resničen stavek: zakaj to delo', 'one true sentence: why this work') ?></p>
+      <p class="lede"><?= t('TapFly vodi ena oseba:', 'TapFly is run by one person:') ?> <?= need('founder', 'ime in priimek', 'full name') ?>, <?= need('founder_town', 'kraj', 'town') ?>. <?= need('founder_note', 'en resničen stavek: zakaj to delo', 'one true sentence: why this work') ?></p>
       <div class="actions"><?= visit_button() ?><?php if ($tel): ?><a href="<?= e($tel) ?>"><?= t('Pokličite', 'Call') ?> <?= e($config['phone']) ?></a><?php else: ?><span><?= t('ali pokličite', 'or call') ?> <?= need('phone', 'telefon', 'phone') ?></span><?php endif ?></div>
     </div>
   </div>
